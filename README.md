@@ -2,12 +2,35 @@
 
 Daily learning lab — 2026-12-28 (Dubai). Original educational example.
 
-## Run the iOS demo
+## Run the hosting iOS app
 
 1. Clone this repository on a Mac with Xcode 15 or newer.
-2. In Xcode, create an iOS App project named StateLab, with SwiftUI and Swift, minimum deployment iOS 17.
-3. Replace the generated app entry point and ContentView with the two files in Demo/ (remove the generated files to avoid duplicate @main declarations).
-4. Choose an iOS 17+ simulator and run. No credentials, dependencies or backend are needed.
+2. Open `Demo/StateLab.xcodeproj`.
+3. Select the **StateLab** scheme and an iOS 17+ simulator; press Run (⌘R).
+4. Switch between the **SwiftUI State** and **Teaching Model** tabs.
+
+The Xcode project references the package root via the local relative path `..` and links its `StateLabUI` library product. Nothing needs to be added manually in Package Dependencies. No remote packages or backend are required. A physical device may require selecting your development team.
+
+```text
+Package.swift                 StateIdentityLab package
+Sources/StateModel/           Pure Swift teaching model
+Sources/StateLabUI/           Public StateLabView and interactive labs
+Tests/StateModelTests/        Four model tests
+Demo/StateLab.xcodeproj        Hosting iOS app, local package dependency
+Demo/StateLabApp.swift         App entry point
+Demo/ContentView.swift        Imports StateLabUI and presents StateLabView
+```
+
+Dependency flow: StateLab app → StateLabUI → StateModel. The genuine SwiftUI experiment and illustrative model remain distinct; the host only consumes the exported UI.
+
+On macOS:
+
+```sh
+swift test
+xcodebuild -project Demo/StateLab.xcodeproj -scheme StateLab -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+The Xcode scheme builds/runs the hosting app; model tests run via SwiftPM from the repository root.
 
 ## Three experiments
 
@@ -40,7 +63,7 @@ $state is the projected binding: it permits a control to read and write the same
 
 ## Illustrative model and tests
 
-The separate Swift package contains an **illustrative** state store keyed by identity. It shows retention, explicit removal and independent keys. It is not an implementation, reverse engineering, or simulation of SwiftUI storage internals; no private API is used. SwiftUI itself does not expose this dictionary or these methods.
+The local Swift package contains an **illustrative** state store keyed by identity. It shows retention, explicit removal and independent keys. It is not an implementation, reverse engineering, or simulation of SwiftUI storage internals; no private API is used. SwiftUI itself does not expose this dictionary or these methods.
 
 Run `swift test` from the repository root with Swift 5.9+ to exercise the model. Tests validate the model only, not SwiftUI rendering. To verify the real framework behavior, run the demo and perform the three experiments above.
 
@@ -50,4 +73,4 @@ Run `swift test` from the repository root with Swift 5.9+ to exercise the model.
 - Apple Developer Documentation: [Binding](https://developer.apple.com/documentation/swiftui/binding)
 - WWDC21: [Demystify SwiftUI](https://developer.apple.com/videos/play/wwdc2021/10022/)
 
-Validation status at publication: source and tests provided; Xcode/iOS simulator and Swift toolchain were not available in the execution environment, so compilation and runtime testing have not been performed.
+Validation status for the hosting-app update: source and tests provided; Xcode/iOS simulator and Swift toolchain were not available in the execution environment, so compilation and runtime testing have not been performed.
